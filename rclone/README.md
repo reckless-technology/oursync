@@ -5,7 +5,7 @@ Google Drive at `~/Drive`, streamed on demand, with chosen files kept on local d
 This replaces the daemon the rest of this repository designs. The reason is in
 [../docs/measurements.md](../docs/measurements.md): the design's central claim was that one stream
 would not fill the link and a parallel fetch pool was needed. Measured, a single stream runs at
-whatever the link carries — 65.5 MB/s on `jonny-precision` over Wi-Fi — and `rclone mount` keeps up
+whatever the link carries — 65.5 MB/s on a Linux laptop over Wi-Fi — and `rclone mount` keeps up
 with it at 62.3. The streaming half of the design was already shipped, by someone else, years ago.
 
 What rclone genuinely lacks is **pinning**. Its cache is *eviction*-based, not intent-based:

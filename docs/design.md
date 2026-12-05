@@ -20,9 +20,9 @@ cloud-storage abstraction — one provider, done properly. Not a server: nothing
 passes through any machine but his own, which is also what keeps the project out of Google's
 security-assessment regime (§3.1).
 
-**Target.** `jonny-precision`: Linux Mint 22.3 (Zena), Ubuntu 24.04 base, Cinnamon 6.6.9 on X11,
-kernel **7.0.0-42-generic**, 12 threads, 30 GB RAM, 267 GB free on an ext4 root (checked
-2026-11-16). Written to run on stock Mint 22.x as well, whose own ISO ships 6.14.
+**Target.** The maintainer's laptop ("the test laptop" below): Linux Mint 22.3 (Zena), Ubuntu 24.04
+base, Cinnamon 6.6.9 on X11, kernel **7.0.0-42-generic**, 12 threads, 30 GB RAM, 267 GB free on an
+ext4 root (checked 2026-11-16). Written to run on stock Mint 22.x as well, whose own ISO ships 6.14.
 
 ### 1.1 The usage profile this is built for
 
@@ -82,7 +82,7 @@ has no equivalent — except that kernel 6.14 added **fanotify pre-content event
 another process's `read()`. That is close enough to the Windows mechanism to be worth testing
 rather than assuming, so it was tested.
 
-**It works.** On `jonny-precision` (kernel 7.0.0-42, ext4, 2026-11-16): a 4 MiB sparse file was
+**It works.** On the test laptop (kernel 7.0.0-42, ext4, 2026-11-16): a 4 MiB sparse file was
 read at offset 0 and at 3 MiB; the daemon wrote real bytes through the event fd and answered
 `FAN_ALLOW`; **the reader received the hydrated bytes, not the zeros that were there when it
 called `read`.** The event carries `FAN_EVENT_INFO_TYPE_RANGE` with a byte offset and count,
@@ -600,11 +600,11 @@ single most important performance decision in the design", and reasoned from a p
 against a different service at 1.8 MB/s per connection.
 
 Against Drive on the target machine, a **single** range request averages **65.5 MB/s** on
-`jonny-precision` over Wi-Fi, running at or above the link control beside it, and parallel requests
+the test laptop over Wi-Fi, running at or above the link control beside it, and parallel requests
 show no effect that clears the spread. Jonny's stated acceptance bar is **60 MB/s on that machine's
 Wi-Fi**, with the explicit note that the rate varies with household use and need not be chased:
 
-> "If we can consistently achieve 60MB/sec over Wi-Fi on the precision I'll be happy with that.
+> "If we can consistently achieve 60MB/sec over Wi-Fi on [the test laptop] I'll be happy with that.
 > Don't stress about exactly what the speed is because it varies according to other users on the
 > network." - 2026-11-17
 
@@ -786,7 +786,7 @@ Remote metadata is authoritative. Content conflicts keep both sides, always:
 
 A conflict is a local dirty node whose remote `version` or `md5` has also moved since our
 snapshot. Resolution: upload the local copy under
-`<name> (conflict 2026-11-16 jonny-precision)<ext>` in the same folder, keep the remote as `<name>`,
+`<name> (conflict 2026-11-16 <hostname>)<ext>` in the same folder, keep the remote as `<name>`,
 record it in `conflicts`, and notify. Nothing is ever silently discarded and nothing is
 auto-merged.
 
@@ -1058,7 +1058,7 @@ to assume.
    file's bytes stable between two range requests? §6.2 handles the 200 case defensively either
    way.
 2a. ~~**How many parallel range requests it takes to fill a gigabit.**~~ **Answered on the machine
-   that matters, and closed, 2026-11-17.** On `jonny-precision` over Wi-Fi a single range request
+   that matters, and closed, 2026-11-17.** On the test laptop over Wi-Fi a single range request
    averages 65.5 MB/s against an acceptance bar of 60, and 1, 2, 4, 8 and 16 workers do not separate
    by more than the spread of repeats. This was called "the most consequential measurement in the
    project"; it turned out to be a question about a bottleneck that is not there, on a link that

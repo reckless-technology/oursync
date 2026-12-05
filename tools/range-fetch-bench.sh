@@ -44,7 +44,7 @@ fi
 TOKEN=$(tr -d '\r\n' < "$TOKEN_FILE")
 
 # A busy machine is the commonest way to measure something other than what you meant to, and it
-# leaves no trace in the output. On 2026-11-17 a whole wired run was taken on reckless-ci-lin-0
+# leaves no trace in the output. On 2026-11-17 a whole wired run was taken on a Linux CI machine
 # while it ran another session's CI at a load average of 13 on 16 cores; the machine had been
 # checked once, half an hour earlier, when it was idle. So the check belongs in the tool, it runs
 # immediately before the first sample, and the load is recorded beside every row.
