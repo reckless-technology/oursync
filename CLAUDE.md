@@ -1,46 +1,34 @@
 # CLAUDE.md
 
-Guidance for Claude Code working in this repository; this covers what is specific to OurSync.
-
-## Parent: claude-skills
-
-This repository inherits its working practice from the private `reckless-technology/claude-skills` repository (cloned at
-`~/work/claude-skills`; its `workspace/CLAUDE.md` is the cross-repo guide and its skills are linked into
-`~/.claude/skills`). Load the `reckless-working-practice` skill before committing, formatting, testing or installing
-anything here. This file holds only what is specific to this repository; where it differs from the parent, it wins
-here. Skills that apply here: `reckless-working-practice`, `reckless-releases`.
+Guidance for Claude Code working in this repository; this covers what is specific to OurSync. Working practice
+(identity, hooks, formatting, evidence, push policy) is in the `reckless-working-practice` skill, loaded before any
+commit, format, test run or install; `reckless-releases` applies too, before any release step. This file wins where it
+differs.
 
 ## What this is
 
-Google Drive as a filesystem on Linux Mint: streamed at `~/Drive`, synchronised both ways, with
+Google Drive as a filesystem on Linux Mint: streamed at `~/Drive`, synchronized both ways, with
 chosen files kept on local disk. It is **shell scripts over `rclone`**, in [`rclone/`](rclone/),
 packaged from [`debian/`](debian/), and that is the whole product. GPLv3, public repository.
 
 Read [`rclone/README.md`](rclone/README.md) and [docs/plan.md](docs/plan.md) first.
 
+**Public repository (GPLv3): nothing private goes in it** (no machine names, local paths or private repositories'
+internals, in files, commits or issues).
+
 ## It was going to be a Go daemon, and measurement killed that
 
-[docs/design.md](docs/design.md) specifies a FUSE daemon with a database, a change-feed poller, a
-fetch pool and fifteen components. **It was not built and should not be.** Its central claim — that
-one stream would not fill a fast downlink, so a parallel fetch pool was the design's most important
-decision — was measured against the real Drive and is false. A single range request averages
-65.5 MB/s on `jonny-precision` over Wi-Fi, parallel requests show no effect that clears the spread,
-and `rclone mount` keeps up at 62.3. Jonny's acceptance bar is 60.
+[docs/design.md](docs/design.md) specifies a FUSE daemon with a database, a change-feed poller and a fetch pool. **It
+was not built and must not be.** Its central claim, that one stream would not fill a fast downlink, was measured against
+the real Drive and is false: a single range request averages 65.5 MB/s over Wi-Fi, parallel requests show no effect that
+clears the spread, and `rclone mount` keeps up at 62.3. The acceptance bar is 60 (Jonny). Every figure, with its machine
+and date and the runs that were void, is in [docs/measurements.md](docs/measurements.md): read it before proposing
+anything that assumes throughput is a problem.
 
-[docs/measurements.md](docs/measurements.md) has every figure with its machine and date, including
-the runs that were void and why. Read it before proposing anything that assumes throughput is a
-problem here.
-
-**What that retired was the daemon's architecture, not the product's scope.** The brief is a Drive
-for desktop equivalent: streaming by default, chosen files mirrored, two-way sync. A read-only
-`drive.readonly` token was authorised for the benchmarking work, and for a while that benchmarking
-decision was allowed to harden into the product and get written up in the README as a *limitation*.
-It was not a limitation; it was scope dropped without asking. Do not narrow the brief to whatever
-the current configuration happens to permit.
-
-**The design document is kept as research, not as a plan.** Its survey of the Drive API — the quota
-arithmetic, the name mapping, the failure modes, the absence of delta upload, the conflict naming —
-is sound and still answers questions. Its architecture is history.
+**That retired the daemon's architecture, not the product's scope.** The brief is a Drive for desktop equivalent:
+streaming by default, chosen files mirrored, two-way sync. A read-only benchmarking token once hardened into a README
+*limitation*; it was scope dropped without asking. Do not narrow the brief to what the current configuration permits.
+The design document is kept as research (its Drive API survey is sound), not as a plan.
 
 ## Decisions not to reopen without reading why
 
@@ -91,94 +79,34 @@ tools/build-deb.sh                  # the package, into build/deb/
 python3 tools/make-icons.py         # only when icons/source/ changes
 ```
 
-**`oursync setup` is one guided run** (2026-11-19): it opens six console pages with `xdg-open`
-(only with a display and no `SSH_CONNECTION`), finds the downloaded `client_secret_*.json` in
-`xdg-user-dir DOWNLOAD`, validates it with `oursync check-client` (Desktop `installed` only; a
-`web` client is refused), consents, and checks the remote with `rclone about`. The user fills in the Branding
-page (name `OurSync`, home page and privacy page on recklesstechnology.com, that authorised domain,
-no logo) and publishes the app ("In production") *before* the client exists, so there is no
-test-user step; **that ordering was confirmed against a real fresh project on 2026-11-20**, provided
-Branding is filled in first (Publish app is disabled until it is). The access_denied diagnosis says
-what blocks that button and tells the user to publish or add themselves as a test user. The
-sequence is only proven against the stub: a real consent needs Jonny's click-through.
+**Three kinds of test, only the first two run in CI**: `tools/script-tests.sh` (scripts against stub `rclone` and
+friends), `tools/rclone-floor-test.sh` (rclone itself), and `tools/acceptance-test.sh` / `tools/live-write-test.sh` (a
+real Drive and mount, run by hand). **A change to a script's behavior changes the stub's expectations in the same
+commit, and a new command comes with a case in `script-tests.sh`.** **Coverage is gated at 92 % of the lines in
+`rclone/`** (kcov 43, `tools/coverage.sh`). **It cannot be tested on Windows**: it needs `/dev/fuse` and a real mount.
+Jonny's own installation is live on the maintainer's machine at `~/Drive`: never stop, unmount or reconfigure it as a
+side effect of a test. Detail: [docs/engineering.md](docs/engineering.md).
 
-**There are three kinds of test, and only the first two run in CI.** `tools/script-tests.sh` runs
-`rclone/oursync`, `oursync-setup`, `oursync-nemo` and `install.sh` against stubs placed first on
-`PATH` in a temporary directory: a fake `rclone` whose "Drive" is a directory and whose remote
-configuration is one INI file (`rclone config file` says where), and fakes of `mountpoint`, `fusermount3`, `systemctl`,
-`notify-send`, `xdg-open`, `xdg-user-dir` and `gtk-update-icon-cache`. `HOME` and every `XDG_*` variable point into the same
-directory. It checks the scripts' own logic and the arguments they give rclone: the rclone floor,
-which paths are accepted, the refresh rule (Drive wins, a locally newer copy is a conflict and is
-never overwritten), the mount flags, that the control password never reaches a command line, and
-what `install.sh` places. It cannot show that real rclone, a real mount or Google's consent behave as
-the stub does; `tools/rclone-floor-test.sh` checks rclone itself, and `tools/acceptance-test.sh` and
-`tools/live-write-test.sh` need a real Drive and a mount, so they are run by hand on
-`jonny-precision`. A change to a script's behaviour changes the stub's expectations in the same
-commit, and a new command comes with a case in `script-tests.sh`.
+**A pin test that does not mark the local copy proves nothing** (the VFS cache serves a previously read file at
+local-disk speed, pinned or not): use a file never read through the mount, append a marker to the local copy,
+invalidate, and compare. **Run a new checker where the answer is already known**, or its bugs read as findings.
 
-**Coverage is gated at 92 % of the lines in `rclone/`**, measured with kcov 43 by
-`tools/coverage.sh` and run as the `coverage` job in `build.yml`. It was 95.8 % when the gate was set
-(2026-11-19, kcov 43, 430 lines in the four scripts; 94.29 % of 630 lines after the guided setup, measured again 2026-11-21). kcov is not packaged for Ubuntu 24.04, so the
-job builds the v43 tag and caches it; `coverage.sh` refuses any other version, because the gate
-depends on what kcov counts as a line. Nothing is excluded with a marker: the mount, control-port and
-consent paths all run against the stubs. What the percentage cannot show is that those paths work
-against the real thing. The lines that stay uncovered are `case` patterns and the initialiser of the
-`flags` array, which kcov does not report as executed even when they are, and the last two lines of
-the `setup` dispatch, which `exec` replaces before kcov records them. kcov leaves a script that never
-ran out of its report, so `coverage.sh` also fails if any script in `rclone/` is missing from it. The
-report is the `oursync-coverage` artifact of the run. To run it locally, build kcov v43 (cmake, g++,
-libdw-dev, libelf-dev, libcurl4-openssl-dev, binutils-dev, libssl-dev, zlib1g-dev) and put it on `PATH`.
-
-**The icon is Jonny's artwork, and the committed PNGs are the deliverable.** `icons/source/` holds
-what he supplied — a dark circle on white — and `tools/make-icons.py` finds the circle, cuts it out
-with an anti-aliased alpha and writes the seven hicolor sizes. The PNGs are committed so a package
-build needs neither Python nor Pillow. The icon installs under the name `oursync`, which is what
-`oursync-nemo` hands to `notify-send`: rename it and every pin notification silently falls back to
-a blank placeholder.
-
-**It cannot be tested on Windows.** It needs `/dev/fuse` and a real mount. Test on
-`jonny-precision` (`ssh -4 jonny@jonny-precision.local`, Mint 22.3, kernel 7.0.0-42). It is Jonny's
-own laptop with his session live: work in a directory of your own, change no system settings, and
-clean up. His own installation is live there — `~/Drive` is mounted and
-`oursync-mount.service` is running — so never reconfigure it as a side effect of a test.
-`tools/rclone-floor-test.sh` sets its own `RCLONE_CONFIG`, which is why it is safe to run there.
-
-**A pin test that does not mark the local copy proves nothing.** The VFS cache will serve a
-previously-read file at local-disk speed whether or not it is pinned, and the bytes are identical,
-so both timing and checksums agree with either answer. Use a file never read through the mount,
-append a marker to the local copy, invalidate, and compare. This was got wrong once already.
-
-**Run a new checker where the answer is already known.** The floor test failed six of fourteen
-checks against rclone 1.76 — a version known to work — because its fixture gave a local directory
-upstream a trailing colon (`/tmp/x/cloud:`), which resolves to nothing and leaves a silent
-one-upstream union, and because it grepped for `"forgot"` where rclone answers `"forgotten"`. Both
-bugs would have read as "1.60 is too old" had it been run there first.
-
-## Traps particular to this project
+## Rules that stay here
 
 - **Debian packaging on Mint** (build on Mint and not only in CI; `UBUNTU_CODENAME` from `/etc/os-release`, sourced in
-  a subshell; no Essential dependency; `debian/rules clean` removes only `build/staged`; `build-essential` installed, not
-  `-d`): the `reckless-working-practice` skill, `references/tooling-gotchas.md`, "Debian packaging on Mint". Here the
+  a subshell; no Essential dependency; `debian/rules clean` removes only `build/staged`; `build-essential`
+  installed, not `-d`): the `reckless-working-practice` skill, `references/tooling-gotchas.md`,
+  "Debian packaging on Mint". Here the
   codename is read in `tools/build-deb.sh`, and `build/staged` is the only thing the clean target may remove.
 - **Never walk `$HOME` while `~/Drive` is mounted** (`lsof +D ~/Drive`, `find ~`; use `find "$HOME" -xdev` and
-  `/proc/*/fd`, and kill a stray remote `find` by pid): the workspace memory note `linux-legion-shell-traps`.
+  `/proc/*/fd`, and kill a stray remote `find` by pid): every stat on the mount goes to the network and spends quota.
 - **Never name a variable `RCLONE_<anything>` unless you mean the flag**: `reckless-working-practice`,
   `references/tooling-gotchas.md`, "A tool that reads its flags from an environment prefix turns your variable into an
   argument". Ours was `RCLONE_VERSION` in `release.yml`, now `TARGET_RCLONE`; the control-port password goes through
   `RCLONE_RC_PASS` on purpose.
 - **`apt install ./oursync.deb` installs Recommends (`nemo`, `libnotify-bin`)** and took 32 minutes on 2026-11-18:
-  use `--no-install-recommends` unless the Nemo integration is under test. The reasoning is in `reckless-working-practice`,
-  `references/tooling-gotchas.md`, "`apt install ./pkg.deb` installs Recommends".
-- **`vfs/forget` cannot make a new pin visible; only `vfs/refresh` can.** Measured on 1.76.0,
-  2026-11-18, five runs of each and deterministic. A pin copies the file to local disk behind the
-  mount's back, and the mount's object for that path was resolved when only the remote upstream held
-  it, so every later save follows that stale object and goes only to Drive. A forget drops a cached
-  listing; only a *re-read* rebuilds the union object. `vfs/forget` fails aimed at the file
-  (`file=`), at the parent (`dir=`) and at everything — and with no argument it answers
-  `{"forgotten":[]}` and forgets **nothing**, so "forget everything" is not available. A remount
-  also fixes it, which is what locates the staleness. Use the parent directory, non-recursively:
-  `recursive=true` from the root re-lists the whole of Drive at 100 quota units a listing. The root
-  is addressed by omitting `dir`, because `dir=""` answers "file does not exist".
+  use `--no-install-recommends` unless the Nemo integration is under test. The reasoning is in
+  `reckless-working-practice`, `references/tooling-gotchas.md`, "`apt install ./pkg.deb` installs Recommends".
 - **`--inplace` is load-bearing and it moved the dependency floor seven minor versions.** Without
   it the VFS uploads to `<name>.<hash>.partial` and renames, making a save a *create*, which `:nc`
   keeps out of the local upstream. It does not exist before rclone 1.63, and the union does not
@@ -193,45 +121,27 @@ bugs would have read as "1.60 is too old" had it been run there first.
 - **A union upstream that is a local path takes no trailing colon.** The colon belongs on a remote
   *name* (`gdrive-own:`). `/path:nc` is a path with a modifier; `/path:` is a remote that does not
   exist, and the union silently carries on with one upstream.
-- **A scope change needs a new token.** Google binds the scope to the token, so editing
-  `scope = drive` in the configuration changes nothing by itself. `oursync setup` does it in two
-  steps for a reason: `rclone config update ... config_refresh_token=false --non-interactive`
-  changes only the configuration, so a failure leaves a working remote, and then
-  `rclone config reconnect` replaces the token. Verified on rclone 1.60.1 and 1.76.0.
-- **rclone's OAuth consent wants a browser on the same machine.** Over ssh, answer Y anyway and
-  tunnel the port: `ssh -L 53682:localhost:53682 user@host`. Answering N works too and prints what
-  to run elsewhere.
-- **Google-native documents have no hash and report `Size: -1`.** Anything comparing copies must
-  cope with a missing hash rather than treating it as a difference.
-- **`modifiedTime` can be in the future, and is in this Drive.** Seven 1 GiB DVD `.VOB` files
-  created in July 2026 report `2036-02-07T01:58:15.000Z` — ten years ahead, read straight from the
-  API, because Drive stores whatever `modifiedTime` an upload supplies and that rip carried the
-  disc's own. Anything assuming `modifiedTime <= now` or resolving conflicts by "newest wins" will
-  be wrong about these files for a decade. `oursync refresh` compares two copies of *one* file,
-  which both carry the same odd time, so it is unaffected — that is why the comparison is written
-  that way rather than against the clock.
-- **A 403 is not one error.** `rateLimitExceeded` and `userRateLimitExceeded` are retryable;
-  `storageQuotaExceeded` is terminal; `downloadQuotaExceeded` is undocumented, real, and per-file.
-  The reason must be parsed from the body; the status code does not distinguish them.
-- **Quota is metered in units, not requests**: 325,000 per user per minute, a download costing 200
-  and a list 100. Small, frequent reads are disproportionately expensive, which is why the refresh
-  timer runs every five minutes rather than every thirty seconds.
-- **`prompt=consent` is required as well as `access_type=offline`.** Without it, a second
-  authorisation of the same client returns no refresh token at all. This has already cost time on
-  the YouTube project in this workspace.
-- **Benchmarks must refuse a busy machine.** `tools/range-fetch-bench.sh` checks for `fastchess`
-  *and* `Runner.Worker` *and* the load average, immediately before the first sample, and records the
-  load on every row. A whole wired campaign was once taken on `reckless-ci-lin-0` during another
-  session's CI because the machine was checked once, half an hour earlier, when it was idle.
-- **A failed transfer reads as infinite speed.** `speed.cloudflare.com/__down` caps below 100 MiB
-  and answers `403`, then `429`, with a one-byte body; divided by a near-zero time that reported
-  416 MB/s on a 511 Mbit link. Every timed transfer asserts the bytes it received.
 
 ## CI and releases
 
 The repository is public, so every job runs on a **GitHub-hosted** image and none of this competes
-for the organisation's self-hosted machines. `build.yml` is shellcheck, the package (built,
+for the organization's self-hosted machines. `build.yml` is shellcheck, the package (built,
 lintian'd, installed, exercised, removed), the rclone floor test against both the version apt
-ships and the current one, and the coverage job above. `release.yml` follows the house pattern: a tag `vMAJOR.MINOR` or a
+ships and the current one, and the coverage job. `release.yml` follows the house pattern: a tag `vMAJOR.MINOR` or a
 dispatch builds `MAJOR.MINOR.BUILD` from `tools/version.sh` and leaves a **draft** release with the
-`.deb` and its checksum. Publishing it is Jonny's step, as everywhere else in the organisation.
+`.deb` and its checksum. Publishing it is Jonny's step, as everywhere else in the organization.
+
+## Before you...
+
+All in [docs/engineering.md](docs/engineering.md) unless named; read the section, not the file.
+
+| Before you... | Read |
+|---|---|
+| run or change `oursync setup` | "`oursync setup` is one guided run" |
+| change a script, its stubs or the coverage gate | "three kinds of test", "Coverage is gated" |
+| change the icon | "The icon is Jonny's artwork" |
+| touch pin or refresh, `vfs/` calls, scopes, tokens, OAuth, file times, 403s or quota | "Traps with rclone..." |
+| benchmark or time a transfer | [docs/measurements.md](docs/measurements.md), then the benchmark traps |
+| change the mount, the union or the floor | [docs/plan.md](docs/plan.md), `tools/rclone-floor-test.sh` |
+| propose anything from the daemon design | [docs/design.md](docs/design.md) (research only), `docs/measurements.md` |
+| claim parity with Drive for desktop | [docs/parity.md](docs/parity.md) |
