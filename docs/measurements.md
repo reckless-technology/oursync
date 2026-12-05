@@ -32,7 +32,7 @@ Two OAuth clients were used, and the difference between them is itself a finding
 The credential is kept outside the repository, at `~/.config/oursync/client_secret.json` on the test
 laptop. **No client ID is in this repository, and none ever will be** - see the README.
 
-The authorised token carried no `refresh_token_expires_in`, which is weak evidence against the
+The authorized token carried no `refresh_token_expires_in`, which is weak evidence against the
 seven-day refresh-token cap that §11.1 raises for apps in Testing. Weak, because rclone keeps only
 the OAuth fields it models and may simply have dropped it. Not yet settled.
 
@@ -54,7 +54,7 @@ follow the stream count**: eight streams produced 47.5, 54.3 and 4.9. The single
 alone spanned 41.8 to 61.2. Nothing can be concluded from this.
 
 rclone's own INFO logs recorded **zero** retries, 429s or backoff lines across the slow samples, so
-whatever caused them was not a rate limit being signalled. The slow samples simply ran slowly.
+whatever caused them was not a rate limit being signaled. The slow samples simply ran slowly.
 
 Two defects in the method, both mine:
 
@@ -188,7 +188,7 @@ Jonny closed the throughput question on 2026-11-17, before the wired re-run happ
 twelve samples, and `rclone mount` gives 62.3 at its defaults and 77.6 tuned. The bar is met by the
 simplest thing, and by the tool that already exists.
 
-That makes the wired-gigabit re-run moot and it was cancelled. The household shares the link, so a
+That makes the wired-gigabit re-run moot and it was canceled. The household shares the link, so a
 figure measured to a few percent on an idle wired machine would not describe the conditions the
 software runs in. The question is **parked, not answered**: whether one stream fills a gigabit, and
 whether Google's own client is right to use four streams, remain unknown and are now uninteresting
@@ -205,7 +205,7 @@ Still untouched, and still the strongest remaining case for the project:
 - **Small-file and metadata latency** across a 5 TB corpus - listings, `stat` storms, opening a file
   from an application. Throughput on one large file says nothing about it, and it is where a local
   database fed by Drive's change feed could plausibly beat rclone.
-- **Write behaviour.** Not measured at all.
+- **Write behavior.** Not measured at all.
 
 ## What the corpus actually looks like, 2026-11-17
 
@@ -217,7 +217,7 @@ web interface.
 
 So the question is how often it actually bites. Asked of the live Drive rather than guessed:
 
-Files over 100 MB with **any** modification in the last 12 months: **40**, totalling 31.6 GiB. That
+Files over 100 MB with **any** modification in the last 12 months: **40**, totaling 31.6 GiB. That
 is a complete count, not a sample - the query ordered by `quotaBytesUsed desc` and the 41st result
 was already under 100 MB.
 
@@ -229,7 +229,7 @@ pack re-uploaded three months after the first copy.
 Almost everything large on this account is **write-once**: installers, `.iso` images, films, DVD
 rips, archives. They are uploaded and then read. **The no-delta limitation costs this corpus very
 little**, and chunked storage would trade away Drive-native usability to fix a cost that is close to
-hypothetical here. It stays rejected, and now for a measured reason rather than a judgement.
+hypothetical here. It stays rejected, and now for a measured reason rather than a judgment.
 
 This does not cover the Workspace account (§9 A7), which Jonny says is larger and is not in scope
 yet. If large files are genuinely edited anywhere, it is likelier to be there.

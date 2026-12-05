@@ -72,7 +72,7 @@ VERSION=$(oursync version 2>/dev/null)
     || { echo "could not read mount/pin dir/remote from doctor"; printf '%s\n' "$doc"; exit 125; }
 mountpoint -q "$MOUNT" || { echo "$MOUNT is not mounted - start oursync-mount.service first"; exit 125; }
 printf '%s\n' "$doc" | grep -q 'read-write' \
-    || { echo "the mount is read-only; this test writes. Re-authorise with: oursync setup --scope drive"; exit 125; }
+    || { echo "the mount is read-only; this test writes. Re-authorize with: oursync setup --scope drive"; exit 125; }
 
 STAMP=$(date -u +%Y%m%dT%H%M%S)
 BASE="OurSync acceptance $STAMP"

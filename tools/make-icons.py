@@ -39,13 +39,13 @@ def main() -> int:
         print("no dark pixels found - is this the right artwork?", file=sys.stderr)
         return 1
     left, top, right, bottom = box
-    centre_x, centre_y = (left + right) / 2, (top + bottom) / 2
+    center_x, center_y = (left + right) / 2, (top + bottom) / 2
     radius = max(right - left, bottom - top) / 2
     print(f"{SOURCE.name}: {src.size[0]}x{src.size[1]}, "
-          f"circle at ({centre_x:.0f},{centre_y:.0f}) radius {radius:.0f}")
+          f"circle at ({center_x:.0f},{center_y:.0f}) radius {radius:.0f}")
 
     side = int(round(radius * 2))
-    x0, y0 = int(round(centre_x - radius)), int(round(centre_y - radius))
+    x0, y0 = int(round(center_x - radius)), int(round(center_y - radius))
     crop = src.crop((x0, y0, x0 + side, y0 + side)).convert("RGBA")
 
     # The mask is drawn at four times the size and shrunk, so the edge of the circle is smooth

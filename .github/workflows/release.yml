@@ -11,7 +11,7 @@ name: release
 #
 # The release stays a draft. Nothing here publishes it, pushes a tag or announces anything:
 # publishing is a human step, taken after looking at what the draft holds. This mirrors how the
-# rest of the organisation's products are released.
+# rest of the organization's products are released.
 on:
   push:
     tags: ['v[0-9]*']
@@ -26,7 +26,7 @@ permissions:
   contents: write       # create the draft release and upload its files
 
 # A tag push and a dispatch at once would each open and replace drafts under the other, so one at
-# a time, and a run waits rather than cancelling one that could be half-way through an upload.
+# a time, and a run waits rather than canceling one that could be half-way through an upload.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -38,7 +38,7 @@ jobs:
     # 20 was not enough. On 2026-11-18 two runs in a row drew a runner whose Ubuntu mirror was
     # crawling - rclone's 16.5 MB alone took four minutes - and the apt step ate fourteen of the
     # twenty, leaving the release to be killed in the middle of its own test. A timeout kill is
-    # reported as a cancelled step with no error in the log, which reads like somebody pressed the
+    # reported as a canceled step with no error in the log, which reads like somebody pressed the
     # button rather than like a slow mirror.
     timeout-minutes: 40
     steps:
