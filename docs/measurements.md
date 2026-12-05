@@ -29,9 +29,8 @@ Two OAuth clients were used, and the difference between them is itself a finding
 | rclone's shared client ID | warns on every call that it is "being retired and will stop working during 2026". Shared by every rclone user. |
 | our own, Cloud project `oursync-515016` | Desktop client "OurSync desktop", External/Testing, one test user. Created 2026-11-17. |
 
-The credential is at `~/.config/oursync/client_secret.json` on `jonny-precision` and in
-`~/Downloads/oursync-client-secret.json` on the Legion. **No client ID is in this repository, and
-none ever will be** - see the README.
+The credential is kept outside the repository, at `~/.config/oursync/client_secret.json` on the test
+laptop. **No client ID is in this repository, and none ever will be** - see the README.
 
 The authorised token carried no `refresh_token_expires_in`, which is weak evidence against the
 seven-day refresh-token cap that §11.1 raises for apps in Testing. Weak, because rclone keeps only
@@ -39,7 +38,8 @@ the OAuth fields it models and may simply have dropped it. Not yet settled.
 
 ## Why the first attempt could not be read
 
-`tools/measure-read-throughput.sh`, against rclone's shared client, on `jonny-precision`, Wi-Fi:
+`tools/measure-read-throughput.sh`, against rclone's shared client, on the test laptop (a Linux Mint 22.3
+laptop, 12 threads), Wi-Fi:
 
 | streams | MB/s |
 |---|---|
@@ -63,7 +63,7 @@ Two defects in the method, both mine:
    after each sample.
 2. **The control that was added first did not check its own result.** `speed.cloudflare.com/__down`
    caps below 100 MiB and answers `403` with a 1-byte body above it; dividing that by a near-zero
-   time produced 5463 MB/s and 8291 MB/s on `reckless-ci-lin-0` - 45 and 69 Gbit on a gigabit link.
+   time produced 5463 MB/s and 8291 MB/s on a Linux CI machine - 45 and 69 Gbit on a gigabit link.
    A transfer that did not happen must never be allowed to read as infinite speed. The control is
    50 MiB, which is the most that endpoint will serve.
 
@@ -75,7 +75,7 @@ harness changed at the same time, so the client is not the only variable that mo
 `tools/range-fetch-bench.sh`, own client, 512 MiB per sample split across the streams, each sample
 reading a different region of a 9.33 GiB file so none is served from a cache the last one warmed.
 
-### jonny-precision, Wi-Fi, 2026-11-17
+### The test laptop, Wi-Fi, 2026-11-17
 
 Link control that day: Cloudflare 50 MiB at 64.1 MB/s, about 511 Mbit.
 
@@ -94,9 +94,9 @@ spread. On this machine, at this link speed, **parallelism has no demonstrated e
 One stream also repeatedly ran *faster* than the Cloudflare control beside it (71.8 against 64.1).
 A single Drive connection is therefore not the binding constraint here; the link is.
 
-### reckless-ci-lin-0, wired gigabit, 2026-11-17 - **VOID, taken under CI load**
+### A Linux CI machine, wired gigabit, 2026-11-17 - **VOID, taken under CI load**
 
-**Do not use these numbers.** Every sample below was taken while `reckless-ci-lin-0` was running
+**Do not use these numbers.** Every sample below was taken while the CI machine was running
 another session's CI, continuously, at a load average reaching 13.06 on 16 cores.
 
 The runner's own worker logs, read afterwards, show back-to-back jobs with roughly two-second gaps:
@@ -138,7 +138,7 @@ started, and of what pooling a clean window with a contaminated one does to a no
 
 ## rclone mount, the incumbent's real number
 
-`tools/measure-mount-throughput.sh`, `jonny-precision`, 2026-11-17, 1 GiB read from a cold cache for
+`tools/measure-mount-throughput.sh`, the test laptop, 2026-11-17, 1 GiB read from a cold cache for
 each configuration.
 
 | configuration | MB/s |
@@ -163,28 +163,28 @@ otherwise. The mount throughputs themselves are unaffected - `dd` moved a real G
 ## Where this actually stands
 
 A verdict was written here on 2026-11-17 saying the design's premise was refuted. **It has been
-withdrawn**, because it rested on the lin-0 table above, and that table is void.
+withdrawn**, because it rested on the wired CI-machine table above, and that table is void.
 
 What is established, and what is not:
 
 | | status |
 |---|---|
-| One stream fills **precision's Wi-Fi** | established. 65.5 MB/s mean, and single samples ran above the link control beside them. |
+| One stream fills **the test laptop's Wi-Fi** | established. 65.5 MB/s mean, and single samples ran above the link control beside them. |
 | Parallelism helps **on Wi-Fi** | no effect demonstrated - but this machine cannot show one, because the link saturates at about one stream's rate, so a per-connection cap would be invisible. |
 | One stream fills a **gigabit** link | **not measured.** The only wired machine here is a CI runner and it was busy throughout. |
-| `rclone mount` keeps up with raw range requests | established on precision: 62.3 MB/s at defaults, 77.6 tuned, against 65.5 for raw ranges. Not measured on a fast link. |
+| `rclone mount` keeps up with raw range requests | established on the test laptop: 62.3 MB/s at defaults, 77.6 tuned, against 65.5 for raw ranges. Not measured on a fast link. |
 | Four streams, as Google's own desktop client uses | **not measured.** The one clean-looking signal - 90.9 MB/s against 67.1 and 68.8 for single streams, a 34% gain - is from the uncontaminated window of a run whose other half was not, and two samples prove nothing. |
 
 ## The acceptance bar, and why this stops here
 
 Jonny closed the throughput question on 2026-11-17, before the wired re-run happened:
 
-> "If we can consistently achieve 60MB/sec over Wi-Fi on the precision I'll be happy with that.
+> "If we can consistently achieve 60MB/sec over Wi-Fi on [the test laptop] I'll be happy with that.
 > Don't stress about exactly what the speed is because it varies according to other users on the
 > network. [...] I think you're prematurely optimizing for a problem that in real world conditions
 > isn't an issue."
 
-**60 MB/s on precision's Wi-Fi.** Measured there: a single range request averages 65.5 MB/s over
+**60 MB/s on the test laptop's Wi-Fi.** Measured there: a single range request averages 65.5 MB/s over
 twelve samples, and `rclone mount` gives 62.3 at its defaults and 77.6 tuned. The bar is met by the
 simplest thing, and by the tool that already exists.
 

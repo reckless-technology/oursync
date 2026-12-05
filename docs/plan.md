@@ -49,7 +49,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
   `oursync`, which is the name `oursync-nemo` hands to `notify-send`.
 - **The dependency floor is measured, and it is not a single `>=`.** `tools/rclone-floor-test.sh`
   passes 20 of 20 on 1.67.0, 1.68.1, 1.68.2, 1.70.3 and 1.76.0, and fails on everything below 1.67
-  and on 1.68.0, run against rclone's own release binaries on `jonny-precision`, 2026-11-18:
+  and on 1.68.0, run against rclone's own release binaries on the test laptop, 2026-11-18:
 
   | rclone | result |
   |---|---|
@@ -72,7 +72,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
 ## Next
 
 - **The acceptance suite passes 57 of 57, twice consecutively**, against the installed 0.1.10
-  package and the real Drive, 2026-11-18 on `jonny-precision`. `tools/acceptance-test.sh` is the
+  package and the real Drive, 2026-11-18 on the test laptop. `tools/acceptance-test.sh` is the
   corner-case half: twenty awkward filenames (quotes, `$`, backticks, pipes, a leading dash, a name
   that looks like a flag, accents, CJK, an emoji, a trailing space, an embedded newline), a
   254-character name, a zero-byte file, five levels of nesting, a megabyte of binary byte-for-byte,
@@ -93,7 +93,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
   is then hidden under the mount. That is how FUSE works everywhere rather than something OurSync
   does wrong, and nothing is destroyed, but a sync tool should say so. Worth revisiting after 1.0:
   the mount point could be made unwritable while nothing is mounted on it.
-- **The live write test** passes 15 of 15 against the real Drive, 2026-11-18 on `jonny-precision`:
+- **The live write test** passes 15 of 15 against the real Drive, 2026-11-18 on the test laptop:
   create, edit, rename, delete and its recoverable trash, 24 MiB byte for byte, repeated
   saves inside the write-back window, and a remote change pulled into a pinned copy.
   `tools/live-write-test.sh` works inside a folder of its own at the top of Drive that it creates

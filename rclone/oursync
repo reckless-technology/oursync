@@ -141,7 +141,7 @@ rc() {
 # until --dir-cache-time expires, and for a pin it is worse than invisible: a save goes only to the
 # upstream the stale object knows about, so the pinned copy and Drive silently diverge.
 #
-# It must be a refresh, and not a forget. Measured on rclone 1.76.0 on jonny-precision, 2026-11-18,
+# It must be a refresh, and not a forget. Measured on rclone 1.76.0 on the test laptop, 2026-11-18,
 # five runs of each and deterministic: vfs/forget fails every single time, whether it is aimed at
 # the file (file=), at the parent directory (dir=) or at everything (no argument at all, which in
 # any case answers {"forgotten":[]} and forgets nothing). A forget only drops a cached listing;
@@ -165,7 +165,7 @@ revalidate() {
 human() { numfmt --to=iec --suffix=B "$1" 2>/dev/null || printf '%s bytes' "$1"; }
 
 # Which rclone can actually do this, measured rather than assumed. tools/rclone-floor-test.sh run
-# against rclone's own release binaries on jonny-precision, 2026-11-18:
+# against rclone's own release binaries on the test laptop, 2026-11-18:
 #
 #   1.60.1 1.61.1 1.62.2  fail - no --inplace at all, so the mount will not even start
 #   1.63.0 1.63.1 1.64.2 1.66.0

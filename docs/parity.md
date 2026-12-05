@@ -12,11 +12,11 @@ nothing has demonstrated it yet.
 
 | Drive for desktop | OurSync | How established |
 |---|---|---|
-| Streams My Drive as a drive you can browse | `~/Drive`, an rclone mount of a union remote | Verified, in daily use on `jonny-precision` |
+| Streams My Drive as a drive you can browse | `~/Drive`, an rclone mount of a union remote | Verified, in daily use on the maintainer's laptop |
 | Nothing downloaded until read; a Drive larger than the disk | `--vfs-cache-mode full` with a sparse cache | Verified — 5 TB mounted on a laptop that cannot hold it |
 | Cached what you have read, evicted as it fills | `CACHE_MAX_SIZE`, `CACHE_MAX_AGE` | Verified |
 | "Available offline" on a chosen file or folder | `oursync pin`, or the Nemo entry | Verified by marking the local copy and reading the marked bytes back through the mount |
-| Mirror mode for chosen items, two-way | A pin is that mirror; writes reach both copies | **Verified against Google**, 2026-11-18 on `jonny-precision`: `tools/live-write-test.sh` 15 of 15 and `tools/acceptance-test.sh` 57 of 57, against the real Drive and the installed package. Needed two fixes to be true — `--inplace`, and a `vfs/refresh` of the parent after a pin — and the suites assert both, including a second save, which an earlier partial fix passed once and then failed |
+| Mirror mode for chosen items, two-way | A pin is that mirror; writes reach both copies | **Verified against Google**, 2026-11-18 on the test laptop: `tools/live-write-test.sh` 15 of 15 and `tools/acceptance-test.sh` 57 of 57, against the real Drive and the installed package. Needed two fixes to be true — `--inplace`, and a `vfs/refresh` of the parent after a pin — and the suites assert both, including a second save, which an earlier partial fix passed once and then failed |
 | Local changes go up | The mount is read-write, `--vfs-write-back` coalescing repeated saves | **Verified against Google**, same runs: create, edit, repeated saves inside the write-back window, rename, delete with the file recoverable from Drive's trash, and a megabyte of binary byte for byte |
 | A new local file goes to the cloud, not to the mirror | `:nc` excludes local disk from the union's CREATE category | Verified — the floor test asserts the file appears in the remote upstream and not the local one |
 | Remote changes appear | Streamed files within `--poll-interval` from Drive's change feed; pinned files when `oursync refresh` runs, every 5 minutes | Verified for streamed files; refresh verified against a local upstream |
