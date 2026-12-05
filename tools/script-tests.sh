@@ -349,7 +349,7 @@ run "$OURSYNC" status "$MOUNT_DIR/a/b.txt"
 expect_eq "an unpinned file is streamed" "streamed  a/b.txt" "$OUT"
 local_put "$PIN/a/b.txt" x
 run "$OURSYNC" status "$MOUNT_DIR/a/b.txt" "$MOUNT_DIR/a/../c.txt"
-expect_eq "a pinned file is pinned and a dot-dot path is normalised first" \
+expect_eq "a pinned file is pinned and a dot-dot path is normalized first" \
     "pinned    a/b.txt
 streamed  c.txt" "$OUT"
 run "$OURSYNC" status "$MOUNT_DIR/../escape.txt"
@@ -756,14 +756,14 @@ echo "--- oursync: the client-file checks oursync-setup relies on ---"
 fresh
 client_file "$W/d.json" installed 99-z.apps.googleusercontent.com topsecret
 run "$OURSYNC" check-client "$W/d.json"
-expect_has "a Desktop client is recognised" "$OUT" "kind=desktop"
+expect_has "a Desktop client is recognized" "$OUT" "kind=desktop"
 expect_has "its id is read" "$OUT" "client_id=99-z.apps.googleusercontent.com"
 expect_has "its project number is read" "$OUT" "project=99"
 expect_has "its secret is noticed" "$OUT" "has_secret=yes"
 expect_lacks "but never printed" "$OUT" "topsecret"
 printf '{\n  "web": {\n    "client_id": "7-w",\n    "client_secret": "s"\n  }\n}\n' > "$W/w.json"
 run "$OURSYNC" check-client "$W/w.json"
-expect_has "a Web client over many lines is recognised" "$OUT" "kind=web"
+expect_has "a Web client over many lines is recognized" "$OUT" "kind=web"
 printf '{"installed":{"client_id":"nohyphen"}}' > "$W/n.json"
 run "$OURSYNC" check-client "$W/n.json"
 expect_has "an id with no project prefix has none" "$OUT" "project=
@@ -788,7 +788,7 @@ echo "--- oursync: setup is found beside it, or on the PATH, or not at all ---"
 # ---------------------------------------------------------------------------------------------
 fresh
 run "$OURSYNC" setup --help
-expect_has "the sibling oursync-setup is used" "$OUT" "oursync-setup - create or re-authorise"
+expect_has "the sibling oursync-setup is used" "$OUT" "oursync-setup - create or re-authorize"
 mkdir -p "$W/lone" "$W/onpath"
 sed -e 's|@VERSION@|1.0.0|' "$OURSYNC" > "$W/lone/oursync"; chmod +x "$W/lone/oursync"
 PATH="$STUBS:$BARE" run "$W/lone/oursync" setup --help
@@ -1081,7 +1081,7 @@ fresh
 client_file "$W/client.json" installed 1234-q.apps.googleusercontent.com sec
 printf 'something nobody expected\n' > "$STUB_DIR/about_err_once"
 run "$SETUP" --client-secret "$W/client.json"
-expect_eq "an error nobody recognised is a failure" 1 "$RC"
+expect_eq "an error nobody recognized is a failure" 1 "$RC"
 expect_has "which prints what rclone said" "$ERR" "something nobody expected"
 expect_has "and says how to retry" "$ERR" "Run 'oursync-setup' again to retry"
 # Three goes at an API that will not enable, then stop.
@@ -1099,7 +1099,7 @@ printf 'Error: access_denied\n' > "$STUB_DIR/reconnect_err_once"
 run_with '\n' "$SETUP" --client-secret "$W/client.json"
 expect_has "access_denied says the app is not published" "$ERR" "not published and you are not a listed test user"
 expect_has "with the link to publish it, in the project" "$ERR" "auth/audience?project=1234"
-expect_has "and says what blocks the Publish app button" "$ERR" "greyed out until the branding is saved"
+expect_has "and says what blocks the Publish app button" "$ERR" "grayed out until the branding is saved"
 expect_has "with the branding link, in the project" "$ERR" "auth/branding?project=1234"
 expect_has "offering the retry" "$ERR" "Press Enter to try again"
 expect_eq "which then succeeds" 0 "$RC"
@@ -1110,7 +1110,7 @@ client_file "$W/client.json" installed 1234-q.apps.googleusercontent.com sec
 printf 'Error: access_denied\n' > "$STUB_DIR/reconnect_err_once"
 STUB_FAIL="config reconnect" run_with '\n\n\n' "$SETUP" --client-secret "$W/client.json"
 expect_eq "three refusals and it stops" 1 "$RC"
-expect_has "naming the step" "$ERR" "authorising 'gdrive-own' failed"
+expect_has "naming the step" "$ERR" "authorizing 'gdrive-own' failed"
 run_with '\n' "$SETUP" --client-secret "$W/client.json"
 expect_has "the next run finds the remote without a token" "$ERR" "exists but has no token"
 expect_has "and does the consent without asking for the file again" "$(calls)" "config reconnect"
@@ -1134,12 +1134,12 @@ fresh
 client_file "$W/client.json" installed 1234-q.apps.googleusercontent.com sec
 printf 'oauth2: "invalid_client" "Unauthorized"\n' > "$STUB_DIR/reconnect_err_once"
 run "$SETUP" --client-secret "$W/client.json"
-expect_has "invalid_client says Google does not know it" "$ERR" "does not recognise the client"
+expect_has "invalid_client says Google does not know it" "$ERR" "does not recognize the client"
 fresh
 client_file "$W/client.json" installed 1234-q.apps.googleusercontent.com sec
 printf 'Error: something odd\n' > "$STUB_DIR/reconnect_err_once"
 run "$SETUP" --client-secret "$W/client.json"
-expect_has "an unrecognised consent error is just a failure" "$ERR" "authorising 'gdrive-own' failed"
+expect_has "an unrecognised consent error is just a failure" "$ERR" "authorizing 'gdrive-own' failed"
 
 # ---------------------------------------------------------------------------------------------
 echo "--- oursync-setup: an existing remote ---"
@@ -1164,17 +1164,17 @@ fresh
 set_remote gdrive-own drive drive.readonly
 run "$SETUP" --scope drive
 expect_eq "widening the scope succeeds" 0 "$RC"
-expect_has "it says why Google asks again" "$ERR" "re-authorising it for 'drive'"
+expect_has "it says why Google asks again" "$ERR" "re-authorizing it for 'drive'"
 expect_has "changing the configuration without touching the token" "$(calls)" "config update gdrive-own scope=drive config_refresh_token=false --non-interactive"
 expect_has "then reconnects" "$(calls)" "config reconnect gdrive-own:"
-expect_has "and confirms" "$ERR" "re-authorised 'gdrive-own' with scope 'drive'"
+expect_has "and confirms" "$ERR" "re-authorized 'gdrive-own' with scope 'drive'"
 expect_has "the scope is now drive" "$(remote_conf gdrive-own)" "scope = drive"
 
 fresh
 set_remote gdrive-own drive drive
 run "$SETUP" --force-reauth
 expect_has "--force-reauth consents again at the same scope" "$(calls)" "config reconnect"
-expect_has "and says what it is doing" "$ERR" "re-authorising it for 'drive'"
+expect_has "and says what it is doing" "$ERR" "re-authorizing it for 'drive'"
 
 fresh
 set_remote gdrive-own drive drive.readonly
@@ -1187,7 +1187,7 @@ fresh
 set_remote gdrive-own drive drive.readonly
 STUB_FAIL="config reconnect" run "$SETUP" --scope drive
 expect_eq "a failed consent is an error" 1 "$RC"
-expect_has "naming it" "$ERR" "re-authorising 'gdrive-own' failed"
+expect_has "naming it" "$ERR" "re-authorizing 'gdrive-own' failed"
 
 # ---------------------------------------------------------------------------------------------
 echo "--- oursync-nemo ---"
@@ -1218,7 +1218,7 @@ expect_eq "can-unpin on a pinned file: yes" 0 "$RC"
 run "$NEMO" can-unpin "$MOUNT_DIR/a.txt" "$MOUNT_DIR/b.txt"
 expect_eq "can-unpin when any is not pinned: no" 1 "$RC"
 
-# A MOUNT in the configuration is honoured.
+# A MOUNT in the configuration is honored.
 conf "MOUNT=$W/custom" "PIN_DIR=$W/custompin"
 mkdir -p "$W/custompin"; : > "$W/custompin/z"
 run "$NEMO" can-unpin "$W/custom/z"
@@ -1269,7 +1269,7 @@ fresh
 mkdir -p "$HOME/.local/bin"
 PATH="$HOME/.local/bin:$STUBS:$BARE" run "$INSTALL" --help
 expect_eq "install ends by running setup, which takes the arguments" 0 "$RC"
-expect_has "so --help reaches oursync-setup" "$OUT" "oursync-setup - create or re-authorise"
+expect_has "so --help reaches oursync-setup" "$OUT" "oursync-setup - create or re-authorize"
 for script in oursync oursync-setup oursync-nemo; do
     expect_file "$script is installed" "$HOME/.local/bin/$script"
     if [ -x "$HOME/.local/bin/$script" ]; then ok; else bad "$script is executable"; fi

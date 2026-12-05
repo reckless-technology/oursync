@@ -1,6 +1,6 @@
 #!/bin/bash
 # OurSync - Google Drive as a filesystem on Linux: streamed by default, with chosen files kept on
-# local disk and synchronised both ways.
+# local disk and synchronized both ways.
 #
 # Drive appears at ~/Drive and is read-write. Nothing is downloaded until something reads it, and
 # what is read is cached and evicted as the cache fills. A file that must always be fast, or must
@@ -117,7 +117,7 @@ remote_scope() { rclone config show "$REMOTE" 2>/dev/null | sed -n 's/^scope = /
 
 # The mount is read-only exactly when writing could not work anyway. Deriving that from the
 # remote's scope rather than hard-coding a flag means a read-only token gives an immediate EROFS
-# instead of an API refusal half-way through a save, and re-authorising for read-write needs no
+# instead of an API refusal half-way through a save, and re-authorizing for read-write needs no
 # edit here.
 is_read_only() {
     case "$READ_ONLY" in
@@ -465,10 +465,10 @@ cmd_mount() {
     if is_read_only; then
         flags+=(--read-only)
         note "$MOUNT will be read-only: $REMOTE has scope '$(remote_scope)'."
-        note "Run '$PROG setup --scope drive' to re-authorise it for writing."
+        note "Run '$PROG setup --scope drive' to re-authorize it for writing."
     else
         # --inplace is what keeps a pinned file's two copies together, and it is not an
-        # optimisation. Without it the VFS uploads to `<name>.<hash>.partial` and renames it over
+        # optimization. Without it the VFS uploads to `<name>.<hash>.partial` and renames it over
         # the target: the upload is a *create*, which `:nc` keeps out of the local upstream, and
         # the rename then happens only where the partial landed. So a save reached Drive and left
         # the pinned copy on its old bytes - and since the search policy takes the local upstream
@@ -545,7 +545,7 @@ cmd_doctor() {
     fi
     case "$scope" in
         *readonly*) note "NOTE: $REMOTE is read-only, so $MOUNT cannot be written to."
-                    note "      '$PROG setup --scope drive' re-authorises it for writing." ;;
+                    note "      '$PROG setup --scope drive' re-authorizes it for writing." ;;
     esac
     if [ -r "$client_file" ] && [ "$(client_kind "$client_file")" = web ]; then
         note "PROBLEM: $client_file is a Web application client, which fails with redirect_uri_mismatch."
@@ -608,7 +608,7 @@ $PROG - Google Drive as a filesystem: streamed at $MOUNT, with chosen files kept
   $PROG status <path>...   pinned or streamed
   $PROG mount [flags]      mount Drive at $MOUNT (runs in the foreground)
   $PROG unmount            unmount it
-  $PROG setup [--scope S]  create or re-authorise the per-user configuration
+  $PROG setup [--scope S]  create or re-authorize the per-user configuration
   $PROG doctor             the whole configuration, its state, and anything wrong with it
   $PROG version
 

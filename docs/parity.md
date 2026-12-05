@@ -5,7 +5,7 @@ item by item, so the gaps are a list rather than an impression.
 
 Each row says how it was established, because "it should work" and "I watched it work" are
 different claims. **Verified** means observed on this software. **From rclone's documentation**
-means the behaviour is rclone's and documented but not exercised here. **Not exercised** means
+means the behavior is rclone's and documented but not exercised here. **Not exercised** means
 nothing has demonstrated it yet.
 
 ## Done

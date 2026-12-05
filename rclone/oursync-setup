@@ -8,7 +8,7 @@
 # once by each user.
 #
 # It is safe to re-run. It will not overwrite a configuration file that already exists, because
-# that holds the generated control-port password, and it will not re-authorise a remote that
+# that holds the generated control-port password, and it will not re-authorize a remote that
 # already has the scope asked for.
 set -u
 
@@ -38,7 +38,7 @@ rule() { printf '\n%s\n\n' "----------------------------------------------------
 
 usage() {
     cat <<USAGE
-$PROG - create or re-authorise OurSync's per-user configuration
+$PROG - create or re-authorize OurSync's per-user configuration
 
   --scope drive|drive.readonly   what to ask Google for. A new remote asks for drive, which
                                  can write; an existing one keeps the scope it has unless
@@ -298,7 +298,7 @@ guided_client() {
   Under \"Authorized domains\" click \"+ Add domain\" and enter $SETUP_DOMAIN (the page shows
   \"Missing domain\" until you do). Leave the logo and the terms of service link empty: an app with a
   logo has to be verified. Click Save."
-    guide_step 4 "publish it, which is what stops the seven-day expiry" "$CONSOLE/auth/audience" "  Click \"Publish app\" (it is greyed out until the branding is saved), then Confirm in \"Push to
+    guide_step 4 "publish it, which is what stops the seven-day expiry" "$CONSOLE/auth/audience" "  Click \"Publish app\" (it is grayed out until the branding is saved), then Confirm in \"Push to
   production?\". Google says an app with restricted scopes must \"submit for verification\"; you do
   not. The consequences are an \"unverified app\" screen at the consent and a cap of 100 users, and
   neither matters for your own use. The branding page then offers \"Verify branding\": ignore it.
@@ -343,19 +343,19 @@ write_remote() { # name client_id client_secret scope
 }
 
 # One plain sentence and the exact link for each way the first consent or call commonly fails.
-# Prints nothing and returns 1 for text it does not recognise.
+# Prints nothing and returns 1 for text it does not recognize.
 explain_failure() { # text
     case "$1" in
         *access_denied*)
             note "Google refused: the app is not published and you are not a listed test user."
-            note "Publish app is greyed out until the branding is saved: fill it in at $(project_url auth/branding),"
+            note "Publish app is grayed out until the branding is saved: fill it in at $(project_url auth/branding),"
             note "then click \"Publish app\" at $(project_url auth/audience) and try again. (Adding yourself as a"
             note "test user also works, but Google then expires the token after seven days.)" ;;
         *redirect_uri_mismatch*)
             note "Google refused the redirect: that client is not a Desktop app."
             note "Create a Desktop app client at $(project_url auth/clients/create)." ;;
         *invalid_client*)
-            note "Google does not recognise the client: it was deleted, or its secret is wrong."
+            note "Google does not recognize the client: it was deleted, or its secret is wrong."
             note "Create a Desktop app client at $(project_url auth/clients/create)." ;;
         *accessNotConfigured*|*SERVICE_DISABLED*|*"has not been used in project"*)
             note "The Google Drive API is not enabled for this project."
@@ -433,7 +433,7 @@ if [ -z "$existing_type" ]; then
     note "Added remote '$REMOTE' with scope '$SCOPE'. Next is Google's consent, in your browser."
     note "You will see an \"unverified app\" warning: that is expected, the app is yours. Choose"
     note "Advanced, then \"Go to ... (unsafe)\"."
-    consent || die "authorising '$REMOTE' failed"
+    consent || die "authorizing '$REMOTE' failed"
     note "created remote '$REMOTE'"
     needs_verify=yes
     if [ "${pick_is_download:-no}" = yes ] && [ "$PICKED" != "$CONF_DIR/client_secret.json" ]; then
@@ -447,7 +447,7 @@ if [ -z "$existing_type" ]; then
 elif [ "$existing_scope" != "$SCOPE" ] || [ "$FORCE_REAUTH" = yes ] || ! token_present; then
     rule
     if token_present || [ "$FORCE_REAUTH" = yes ] || [ "$existing_scope" != "$SCOPE" ]; then
-        note "Remote '$REMOTE' has scope '${existing_scope:-unset}'; re-authorising it for '$SCOPE'."
+        note "Remote '$REMOTE' has scope '${existing_scope:-unset}'; re-authorizing it for '$SCOPE'."
         note "Google will ask for consent again, because the permissions being asked for have changed."
     else
         note "Remote '$REMOTE' exists but has no token - an earlier setup stopped before the consent."
@@ -462,8 +462,8 @@ elif [ "$existing_scope" != "$SCOPE" ] || [ "$FORCE_REAUTH" = yes ] || ! token_p
         > /dev/null 2>&1
     [ "$(rclone config show "$REMOTE" | sed -n 's/^scope = //p')" = "$SCOPE" ] \
         || die "could not set scope '$SCOPE' on '$REMOTE'"
-    consent || die "re-authorising '$REMOTE' failed"
-    note "re-authorised '$REMOTE' with scope '$SCOPE'"
+    consent || die "re-authorizing '$REMOTE' failed"
+    note "re-authorized '$REMOTE' with scope '$SCOPE'"
     needs_verify=yes
 else
     note "remote '$REMOTE' already has scope '$SCOPE'"
@@ -471,7 +471,7 @@ fi
 
 if [ "$needs_verify" = yes ]; then
     PROJECT=$(remote_project)
-    verify_remote || die "'$REMOTE' was authorised but Google Drive would not answer - see above. Run '$PROG' again to retry"
+    verify_remote || die "'$REMOTE' was authorized but Google Drive would not answer - see above. Run '$PROG' again to retry"
 fi
 
 # ---------------------------------------------------------------------------------------------

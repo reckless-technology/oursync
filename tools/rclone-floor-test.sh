@@ -119,7 +119,7 @@ fi
 # ---------------------------------------------------------------------------------------------
 # What setup does to turn a read-only installation into one that can write. The token cannot be
 # exercised without Google, but the configuration mechanics can: a scope change has to persist
-# without interaction and without destroying the existing token, or re-authorising would leave an
+# without interaction and without destroying the existing token, or re-authorizing would leave an
 # unusable remote behind when it failed.
 # ---------------------------------------------------------------------------------------------
 

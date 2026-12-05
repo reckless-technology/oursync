@@ -150,7 +150,7 @@ So the round-trip cost falls on cold reads, which are network-bound anyway, and 
 pinned and recently-read files. `CONFIG_FUSE_PASSTHROUGH=y` on the target (checked 2026-11-16);
 the feature needs `CAP_SYS_ADMIN` to register a backing file, so where that is unavailable the
 daemon simply never offers passthrough and everything still works, more slowly. **Passthrough is
-an optimisation with a working fallback, never a requirement.**
+an optimization with a working fallback, never a requirement.**
 
 **Attribute caching.** go-fuse's `Server` carries `InodeNotify`, `EntryNotify`, `DeleteNotify`,
 `PruneNotify` and `InodeNotifyStoreCache`. That resolves the usual FUSE dilemma — short attribute
@@ -169,7 +169,7 @@ filesystem. Both of those turned out to be well served:
 - `google.golang.org/api/drive/v3` (v0.315.0, first-party, generated) implements the whole
   resumable-upload protocol in `internal/gensupport/resumable.go` — 256 KiB-aligned chunking,
   `Content-Range`, the resume-incomplete flow, per-chunk retry with a deadline — which is the
-  fiddliest part of the Drive API and would otherwise be hand-written. It also honours
+  fiddliest part of the Drive API and would otherwise be hand-written. It also honors
   caller-supplied headers on `files.get`, so byte-range reads work through the typed client
   (verified by reading the generated `doRequest`).
 - `go-fuse` gives the low-level API, passthrough and the notify calls, in pure Go.
@@ -182,7 +182,7 @@ package but is wired only into media uploads.
 
 ## 3. What the Drive API forces on the design
 
-The full API reference gathered for this project is summarised here only where it constrains a
+The full API reference gathered for this project is summarized here only where it constrains a
 decision. Figures are Google's, read 2026-11-16.
 
 ### 3.1 Scope, and why the OAuth client is Jonny's own
@@ -371,7 +371,7 @@ oursync/
 ### 6.1 Auth
 
 Loopback OAuth: a one-shot listener on a random `127.0.0.1` port, PKCE (`S256`), `access_type=
-offline` **and** `prompt=consent` — without the prompt a second authorisation of the same client
+offline` **and** `prompt=consent` — without the prompt a second authorization of the same client
 returns no refresh token at all and the next run cannot refresh. Out-of-band codes and custom URI
 schemes are no longer supported, so loopback is the only desktop route. `xdg-open` takes the
 consent URL to the user's browser; on the target that is `google-chrome.desktop`.
@@ -381,7 +381,7 @@ target and owns `org.freedesktop.secrets` on the session bus, with Cinnamon prov
 (checked 2026-11-16). The daemon talks D-Bus directly (`godbus/dbus`) rather than linking
 libsecret through cgo. Fallback, for a machine with no Secret Service: a file at
 `~/.config/oursync/token.json`, created 0600, with the daemon warning once that the token is on
-disk in the clear. (`os.Chmod` to 0600 is honoured on Linux; the note in the YouTube skill about
+disk in the clear. (`os.Chmod` to 0600 is honored on Linux; the note in the YouTube skill about
 it being a no-op applies to Windows and NTFS ACLs, not here.)
 
 **The Cloud project.** Jonny already has a Cloud project on the personal account: a
@@ -392,7 +392,7 @@ means enabling the Drive API in that project and adding the `drive` scope — so
 Two things follow, and one is unresolved:
 
 - **A second Desktop OAuth client, not a shared one.** Drive and YouTube get separate clients in
-  the one project, so revoking or re-authorising one never disturbs the other. The project-level
+  the one project, so revoking or re-authorizing one never disturbs the other. The project-level
   quota is shared, which is irrelevant at one user.
 - **The project is in Testing status, which caps refresh tokens at seven days.** That is
   tolerable for occasional video uploads — re-run `auth` when it fails — and **not** tolerable for
@@ -425,7 +425,7 @@ Two things follow, and one is unresolved:
 have storage quota and can't own any files", impersonating a human needs domain-wide delegation,
 and that needs a Workspace super administrator. A **shared drive** is not available either —
 "Personal Google Accounts (@gmail.com) cannot create shared drives". An **Internal** audience needs
-a Workspace or Cloud Identity organisation. On a consumer account the only mechanism for a
+a Workspace or Cloud Identity organization. On a consumer account the only mechanism for a
 long-lived credential is an OAuth refresh token. The alternative to living with that is paying for
 Workspace, which is not a sensible price for this.
 
@@ -451,7 +451,7 @@ client will not do any of this:
 Range reads get a helper that sets `Range` via `FilesGetCall.Header()`, calls `Download()`, and
 **validates the response**: a 206 with a parsed `Content-Range` is the expected case; a 200 means
 the server ignored the range and the body is the whole file, which must be handled rather than
-assumed away (the docs promise the header is honoured but never promise a 206).
+assumed away (the docs promise the header is honored but never promise a 206).
 
 ### 6.3 Metadata store
 
@@ -498,7 +498,7 @@ the tree**: go-fuse's live inodes are a working set, populated on `lookup` from 
 (`UNIQUE(parent_id, local_name)` makes a lookup a single index hit, and `parent_id` is indexed for
 `readdir`), and released on the kernel's `FORGET`. Memory then tracks what is actually open and
 recently traversed, not what exists. `readdir` streams a page of children per call rather than
-materialising a 500,000-entry folder — Drive permits that many in one folder, and a user with 5 TB
+materializing a 500,000-entry folder — Drive permits that many in one folder, and a user with 5 TB
 may well have one.
 
 ### 6.4 The name mapping — one place, decided at ingest
@@ -523,7 +523,7 @@ Rules, in order:
 The reverse direction is a lookup, not an algorithm: given a parent id and a POSIX name, read the
 row. That is the only correct way round, because the mapping is not injective.
 
-**Virtual roots.** The mount's top level is synthesised, since Drive's own top level does not
+**Virtual roots.** The mount's top level is synthesized, since Drive's own top level does not
 match what a user expects to see:
 
 ```
@@ -677,7 +677,7 @@ Drive has no partial write, so:
    trip.
 
 `create` uses a **pre-generated id** from `files.generateIds`, so a retry after an ambiguous
-failure cannot produce two files — a 409 says the first attempt landed. This is the only defence
+failure cannot produce two files — a 409 says the first attempt landed. This is the only defense
 against duplicate creation, and §3.4 says Drive will happily keep both.
 
 `rename` and `move` are one `files.update` carrying `name`, `addParents` and `removeParents`
@@ -736,7 +736,7 @@ own clients use (`{"url": ..., "doc_id": ..., "email": ...}`), with a registered
 what it is.
 
 Optional (`--export-native`): present the file as its exported form (`.docx`/`.xlsx`/`.pptx`),
-materialised on open via `files.export`, read-only, and **capped at 10 MB by the API**. Over the
+materialized on open via `files.export`, read-only, and **capped at 10 MB by the API**. Over the
 cap, the read fails with `EFBIG` and a notification saying why. `size` is unreliable for these, so
 the stat shows the exported size once known and 0 before that — which is what rclone does, and it
 is the least-bad option.
@@ -791,7 +791,7 @@ record it in `conflicts`, and notify. Nothing is ever silently discarded and not
 auto-merged.
 
 A remote delete of a locally-modified file is the same shape: the local copy is preserved under a
-`(conflict ...)` name and uploaded, and the delete is honoured for the original.
+`(conflict ...)` name and uploaded, and the delete is honored for the original.
 
 ### 6.12 Desktop integration
 
@@ -885,11 +885,11 @@ Three consequences, and one of them can stop the account working at all:
    personal account alone the whole `drives.list` / `corpora=drive` / per-drive-change-token path in
    §6.5 is dead code that has never run. A Workspace account almost certainly has shared drives, so
    that path becomes load-bearing and must be tested against this account rather than reasoned about.
-2. **Its authorisation is a different shape, and might be better.** A Workspace organisation can
+2. **Its authorization is a different shape, and might be better.** A Workspace organization can
    host its own Cloud project with an **Internal** audience, which removes the unverified-app
    warning, the 100-user cap and the seven-day refresh-token question in one step — the cleanest
    auth story available anywhere in this design. That needs Jonny to be able to create a project in
-   that organisation.
+   that organization.
 3. **Or it might be impossible, through no fault of the code.** Workspace administrators can
    restrict third-party API access by OAuth client ID, and an unverified app requesting the
    restricted `drive` scope is precisely what such a policy is for. The refusal arrives at consent
@@ -907,9 +907,9 @@ fetch pool would handle badly. Decision 17 stands, and more firmly.
 ## 7. Failure modes, and what the user sees
 
 The research found several ways this class of program fails silently. Each one gets an explicit
-answer, because "fails silently" is the only unacceptable behaviour in a filesystem.
+answer, because "fails silently" is the only unacceptable behavior in a filesystem.
 
-| Failure | Behaviour |
+| Failure | Behavior |
 |---|---|
 | Network down | Cached content readable; uncached reads return `EHOSTUNREACH` quickly rather than hanging; writes accepted into the cache and queued; tray shows offline. |
 | Refresh token expired | Mount stays up, read-only from cache, notification naming `oursync auth`. Never an empty tree. |
@@ -1002,7 +1002,7 @@ Numbered so they can be cited and reversed on purpose rather than by drift.
   exchange for genuine delta uploads on large edits. Not needed until there is a reason.
 - **A7. Is the Workspace Drive in scope, and does Jonny administer that domain?** (§6.15) Two
   separate answers are needed and the second only matters if the first is yes. In scope, it makes
-  the shared-drive path real and may offer a far better authorisation route; it may also be blocked
+  the shared-drive path real and may offer a far better authorization route; it may also be blocked
   outright by an API-access policy he does not control. It is also work data on a personal laptop,
   which is his call to make and not the design's — but the design should not assume it either way.
   Needed before the multi-account path is built, not after.
@@ -1016,7 +1016,7 @@ Said plainly, so nobody spends a week trying:
 - **No OS-level pin state or placeholder.** "Available offline" is our database, not the kernel's.
 - **No file-manager-agnostic status overlay.** Emblems work in Nemo. Thunar, Dolphin, a terminal
   and every GTK file chooser will show no status at all.
-- **No lazy directory population outside FUSE**, so a real-files-on-ext4 design must materialise
+- **No lazy directory population outside FUSE**, so a real-files-on-ext4 design must materialize
   every entry.
 - **No kernel guarantee that a cloud file is always handled.** On Windows the filter driver
   guarantees the provider is called; on Linux a dead FUSE daemon gives `ENOTCONN` (honest) and a
@@ -1048,12 +1048,12 @@ to assume.
 
    **First-hand result, 2026-11-20** (a click-through on a fresh project): the first obstacle is
    real and the second did not recur. Publish app stayed disabled until Branding held the app name,
-   support email, home page and privacy-policy link, and the page wanted the authorised domain
+   support email, home page and privacy-policy link, and the page wanted the authorized domain
    `recklesstechnology.com` added too. With the app name `OurSync`, the home page
    `https://recklesstechnology.com/oursync/` and the privacy page `https://recklesstechnology.com/legal/privacy/`,
    Save and then Publish app were accepted, with no client yet created, and the Audience page read
    "In production", "0 users / 100 user cap". The seven-day cap was not tested by that run.
-2. **Range-read behaviour in practice:** does `alt=media` answer 206 with `Content-Range`, does it
+2. **Range-read behavior in practice:** does `alt=media` answer 206 with `Content-Range`, does it
    redirect to a `googleusercontent.com` host, does the range survive the redirect, and are a
    file's bytes stable between two range requests? §6.2 handles the 200 case defensively either
    way.
@@ -1067,7 +1067,7 @@ to assume.
 2b. **The real sustained uplink**, measured rather than assumed from "about 50 Mbit", since the
    upload cap, the time estimates and the debounce thresholds are all derived from it.
 3. **Do `modifiedTime` and `createdTime` stick** on create and on update?
-4. **Name limits:** the maximum length Drive accepts, and its behaviour with NUL, `/`, trailing
+4. **Name limits:** the maximum length Drive accepts, and its behavior with NUL, `/`, trailing
    dots and spaces, and case-only differences. §6.4 is conservative; the tests may let it relax.
 5. **Change-feed latency** between an upload completing and its entry appearing.
 6. **What `size` reports for native docs**, and the error an over-10 MB export returns.

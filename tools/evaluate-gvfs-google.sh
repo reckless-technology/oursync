@@ -4,7 +4,7 @@
 #
 # Why this exists: Mint 22.3 ships that integration by default, so before building a FUSE daemon
 # the honest question is whether the thing already installed is good enough. Documentation and bug
-# trackers answer it partly; throughput, seek behaviour and listing time on a multi-terabyte Drive
+# trackers answer it partly; throughput, seek behavior and listing time on a multi-terabyte Drive
 # are only answered by measurement.
 #
 # What it needs first: a Google account added in Online Accounts (the GTK panel Mint ships as

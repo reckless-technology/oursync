@@ -9,7 +9,7 @@ The plan this file used to hold — M0 to M6, building the Go daemon described i
 it: a single stream already clears the acceptance bar and `rclone mount` keeps up with it, so the
 daemon would have reimplemented something already installed on the machine. **What that retired
 was the daemon's architecture, not the product's scope.** The brief was and is a Drive for desktop
-equivalent: streaming by default, chosen files mirrored, synchronised both ways.
+equivalent: streaming by default, chosen files mirrored, synchronized both ways.
 
 ## Done
 
@@ -44,7 +44,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
 - CI on GitHub-hosted images, since the repository is public: shellcheck at style level, the
   package built, lintian'd, installed, exercised and removed, and the rclone floor test against
   both the version apt ships and the current one. `release.yml` leaves a draft release, as the
-  organisation's other products do.
+  organization's other products do.
 - An icon: Jonny's artwork at the seven hicolor sizes, installed by the package under the name
   `oursync`, which is the name `oursync-nemo` hands to `notify-send`.
 - **The dependency floor is measured, and it is not a single `>=`.** `tools/rclone-floor-test.sh`
@@ -117,7 +117,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
   because "Valid app name, support email, homepage url, and privacy policy url are required".
   What was entered and accepted: app name `OurSync`, home page
   `https://recklesstechnology.com/oursync/`, privacy link `https://recklesstechnology.com/legal/privacy/`,
-  authorised domain `recklesstechnology.com` (the page says "Missing domain" until it is added), no
+  authorized domain `recklesstechnology.com` (the page says "Missing domain" until it is added), no
   logo, no terms of service. Publishing then asks "Push to production?", with Google's note that an
   app with more than 10 domains, a logo, or sensitive or restricted scopes "will need to submit for
   verification"; Confirm, and the Audience page reads "In production" with "0 users / 100 user cap".
@@ -138,7 +138,7 @@ equivalent: streaming by default, chosen files mirrored, synchronised both ways.
 ## Jonny's call
 
 1. **Publishing a release.** The machinery leaves a draft; putting it in front of the public is a
-   human step, as everywhere else in the organisation.
+   human step, as everywhere else in the organization.
 2. **Whether the Google onboarding wall is acceptable** for the people he wants to share this with.
    Every user must create their own Cloud project and OAuth client — six console pages, each opened for
    them by `oursync setup`. It cannot be removed:

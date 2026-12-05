@@ -2,7 +2,7 @@
 
 # OurSync
 
-**Google Drive on Linux Mint: streamed, synchronised both ways, with the files you choose kept on
+**Google Drive on Linux Mint: streamed, synchronized both ways, with the files you choose kept on
 local disk.** What Drive for desktop does on Windows and macOS, on the platform Google never
 shipped it for.
 
@@ -190,8 +190,8 @@ plan. Its survey of the Drive API — the quota arithmetic, the name mapping, th
 absence of delta upload — is sound and still answers questions. Its architecture is history.
 [docs/plan.md](docs/plan.md) is what is actually next.
 
-## Licence
+## License
 
-GNU General Public License, version 3 or later. See [LICENSE](LICENSE) for the licence,
+GNU General Public License, version 3 or later. See [LICENSE](LICENSE) for the license,
 [COPYRIGHT](COPYRIGHT) for the statement and what it does not cover, and [NOTICE](NOTICE) for what
 OurSync needs at run time and does not distribute.

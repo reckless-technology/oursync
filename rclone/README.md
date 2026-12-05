@@ -62,7 +62,7 @@ oursync list                               # what is pinned, and what it costs
 oursync status ~/Drive/some/file           # pinned or streamed
 oursync refresh                            # pull remote changes into pinned copies
 oursync setup                              # first time: one guided run, Google console to working remote
-oursync setup --scope drive                # re-authorise so the mount can write
+oursync setup --scope drive                # re-authorize so the mount can write
 oursync doctor                             # the configuration, its state, and anything wrong
 ```
 
