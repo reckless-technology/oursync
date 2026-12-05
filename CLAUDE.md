@@ -9,7 +9,7 @@ differs.
 
 Google Drive as a filesystem on Linux Mint: streamed at `~/Drive`, synchronized both ways, with
 chosen files kept on local disk. It is **shell scripts over `rclone`**, in [`rclone/`](rclone/),
-packaged from [`debian/`](debian/), and that is the whole product. GPLv3, public repository.
+packaged from [`debian/`](debian/), and that is the whole product. GPLv3 only, public repository.
 
 Read [`rclone/README.md`](rclone/README.md) and [docs/plan.md](docs/plan.md) first.
 
