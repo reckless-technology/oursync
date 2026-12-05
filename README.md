@@ -192,6 +192,6 @@ absence of delta upload — is sound and still answers questions. Its architectu
 
 ## License
 
-GNU General Public License, version 3 or later. See [LICENSE](LICENSE) for the license,
+GNU General Public License, version 3 only. See [LICENSE](LICENSE) for the license,
 [COPYRIGHT](COPYRIGHT) for the statement and what it does not cover, and [NOTICE](NOTICE) for what
 OurSync needs at run time and does not distribute.
